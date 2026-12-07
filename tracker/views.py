@@ -1,5 +1,6 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError, transaction
 from django.db.models import Count, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods
@@ -86,6 +87,7 @@ def session_delete(request, pk):
 @login_required
 def project_list(request):
     projects = (Project.objects.filter(user=request.user)
+                .prefetch_related("categories")
                 .annotate(session_count=Count("sessions"), minutes=Sum("sessions__duration_minutes")))
     return render(request, "tracker/project_list.html", {"projects": projects})
 
@@ -96,13 +98,20 @@ def project_create(request):
     form = ProjectForm(request.POST or None, user=request.user)
     if request.method == "POST":
         if form.is_valid():
-            project = form.save(commit=False)
-            project.user = request.user
-            project.save()
-            form.save_m2m()
-            messages.success(request, "Project created.")
-            return redirect("tracker:project_list")
-        messages.error(request, "Please fix the errors below.")
+            try:
+                with transaction.atomic():          # project + its categories are saved together
+                    project = form.save(commit=False)
+                    project.user = request.user
+                    project.save()
+                    form.save_m2m()
+            except IntegrityError:
+                form.add_error("name", "You already have a project with this name.")
+                messages.error(request, "Please fix the errors below.")
+            else:
+                messages.success(request, "Project created.")
+                return redirect("tracker:project_list")
+        else:
+            messages.error(request, "Please fix the errors below.")
     return render(request, "tracker/session_form.html", {
         "form": form, "title": "New project", "cancel_url": "/tracker/projects/"})
 
@@ -142,12 +151,18 @@ def category_list(request):
     form = CategoryForm(request.POST or None, user=request.user)
     if request.method == "POST":
         if form.is_valid():
-            c = form.save(commit=False)
-            c.user = request.user
-            c.save()
-            messages.success(request, "Category added.")
-            return redirect("tracker:category_list")
-        messages.error(request, "Please fix the errors below.")
+            try:
+                c = form.save(commit=False)
+                c.user = request.user
+                c.save()
+            except IntegrityError:
+                form.add_error("name", "You already have a category with this name.")
+                messages.error(request, "Please fix the errors below.")
+            else:
+                messages.success(request, "Category added.")
+                return redirect("tracker:category_list")
+        else:
+            messages.error(request, "Please fix the errors below.")
     categories = Category.objects.filter(user=request.user)
     return render(request, "tracker/category_list.html", {"form": form, "categories": categories})
 
