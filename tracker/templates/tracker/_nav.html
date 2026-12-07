@@ -1,0 +1,12 @@
+<p class="tracker-nav">
+  <a href="{% url 'tracker:session_list' %}">Sessions</a> |
+  <a href="{% url 'tracker:project_list' %}">Projects</a> |
+  <a href="{% url 'tracker:category_list' %}">Categories</a>
+</p>
+<style>
+  .tracker-table{width:100%;border-collapse:collapse;margin:1rem 0}
+  .tracker-table th,.tracker-table td{border-bottom:1px solid #ddd;padding:.5rem;text-align:left}
+  .tracker-card form p{margin:.6rem 0}
+  .tracker-card .errorlist{color:#a12626;list-style:none;padding:0;margin:.2rem 0}
+  .tracker-card button{padding:.4rem .9rem;cursor:pointer}
+</style>
