@@ -3,6 +3,8 @@ from django.utils import timezone
 
 from .models import Category, Project, WorkSession
 
+MAX_MINUTES = 1440  # 24 hours
+
 
 class CategoryForm(forms.ModelForm):
     class Meta:
@@ -17,7 +19,10 @@ class CategoryForm(forms.ModelForm):
         name = self.cleaned_data["name"].strip()
         if not name:
             raise forms.ValidationError("Category name cannot be blank.")
-        if Category.objects.filter(user=self.user, name__iexact=name).exists():
+        qs = Category.objects.filter(user=self.user, name__iexact=name)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
             raise forms.ValidationError("You already have a category with this name.")
         return name
 
@@ -57,8 +62,8 @@ class WorkSessionForm(forms.ModelForm):
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["project"].queryset = Project.objects.filter(user=user)
         self.user = user
+        self.fields["project"].queryset = Project.objects.filter(user=user)
 
     def _post_clean(self):
         self.instance.user = self.user   # lets model.clean() verify project ownership
@@ -68,6 +73,8 @@ class WorkSessionForm(forms.ModelForm):
         d = self.cleaned_data["duration_minutes"]
         if d is None or d < 1:
             raise forms.ValidationError("Duration must be a positive whole number of minutes.")
+        if d > MAX_MINUTES:
+            raise forms.ValidationError("A single session cannot be longer than 24 hours (1440 minutes).")
         return d
 
     def clean_session_date(self):
@@ -75,3 +82,6 @@ class WorkSessionForm(forms.ModelForm):
         if d > timezone.localdate():
             raise forms.ValidationError("Session date cannot be in the future.")
         return d
+
+    def clean_notes(self):
+        return (self.cleaned_data.get("notes") or "").strip()
