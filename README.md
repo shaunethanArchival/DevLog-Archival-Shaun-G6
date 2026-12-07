@@ -53,3 +53,21 @@ DB_PORT=5432
 - Keep `.env` out of version control.
 - Keep `venv/` and `__pycache__/` out of version control.
 - Use a public repository and commit the project in stages as it develops.
+ 
+## Running the tests (Project Development 3)
+
+The automated tests for the core feature (work session logging) are in `tracker/tests.py`.
+They use a temporary in-memory database, so your Supabase data is never touched.
+
+```
+python manage.py test tracker
+```
+
+To run every test in the project:
+
+```
+python manage.py test
+```
+
+The tests cover valid input, invalid input (zero duration, future date, over 24 hours, duplicate names),
+login required, and blocked access to another user's records.
