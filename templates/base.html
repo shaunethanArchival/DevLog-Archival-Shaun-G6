@@ -3,26 +3,70 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>DevLog</title>
+    <title>{% block title %}DevLog{% endblock %}</title>
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; background: #f3f4f6; color: #1f2937; }
-        nav { background: #111827; color: white; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; }
-        nav a { color: white; text-decoration: none; margin-left: 1rem; }
+        :root {
+            --bg: #f1f5f9;
+            --ink: #0f172a;
+            --muted: #64748b;
+            --brand: #4f46e5;
+            --brand-dark: #4338ca;
+            --line: #e2e8f0;
+            --nav: #0f172a;
+        }
+        * { box-sizing: border-box; }
+        body { font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif; margin: 0; background: var(--bg); color: var(--ink); line-height: 1.5; }
+
+        /* Navigation */
+        nav { background: linear-gradient(90deg, #0f172a, #1e1b4b); color: white; padding: 0.9rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; box-shadow: 0 2px 8px rgba(15,23,42,0.25); }
+        nav strong { font-size: 1.25rem; letter-spacing: 0.5px; }
+        nav a { color: #e2e8f0; text-decoration: none; margin-left: 0.25rem; padding: 0.4rem 0.75rem; border-radius: 8px; transition: background 0.15s; }
+        nav a:hover { background: rgba(255,255,255,0.12); color: white; }
+        .nav-right { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+        .user-chip { display: inline-flex; align-items: center; gap: 0.5rem; color: white; font-weight: 600; margin-right: 0.25rem; }
+        .avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--brand); color: white; display: inline-flex; align-items: center; justify-content: center; font-size: 0.9rem; font-weight: 700; }
+        .role-badge { background: #e0e7ff; color: #3730a3; padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 0.5rem; }
+
+        /* Layout */
         .container { max-width: 960px; margin: 2rem auto; padding: 0 1rem; }
-        .card { background: white; border-radius: 10px; padding: 2rem; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .card { background: white; border-radius: 14px; padding: 2rem; box-shadow: 0 4px 18px rgba(15,23,42,0.07); border: 1px solid var(--line); }
+        .card h2 { margin-top: 0; }
+        .card a { color: var(--brand); text-decoration: none; font-weight: 500; }
+        .card a:hover { color: var(--brand-dark); text-decoration: underline; }
+
+        /* Messages */
         .messages { margin-bottom: 1rem; }
-        .message { padding: 0.75rem 1rem; border-radius: 8px; margin-bottom: 0.75rem; }
-        .success { background: #dcfce7; color: #166534; }
-        .error { background: #fee2e2; color: #991b1b; }
-        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); gap: 1rem; margin-top: 1.5rem; }
-        .panel { background: #eef2ff; padding: 1.25rem; border-radius: 10px; }
+        .message { padding: 0.8rem 1rem; border-radius: 10px; margin-bottom: 0.75rem; border-left: 4px solid transparent; }
+        .success { background: #dcfce7; color: #166534; border-left-color: #22c55e; }
+        .error { background: #fee2e2; color: #991b1b; border-left-color: #ef4444; }
+
+        /* Dashboard */
+        .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .panel { background: linear-gradient(135deg, #eef2ff, #f5f3ff); padding: 1.25rem; border-radius: 12px; border: 1px solid #e0e7ff; transition: transform 0.15s, box-shadow 0.15s; }
+        .panel:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(79,70,229,0.15); }
+        .panel h3 { margin-top: 0; color: #3730a3; }
+
+        /* Forms and buttons */
         form { display: grid; gap: 0.9rem; }
-        input, select, button { padding: 0.7rem 0.8rem; border: 1px solid #d1d5db; border-radius: 8px; font-size: 1rem; }
-        button { background: #2563eb; color: white; border: none; cursor: pointer; }
+        label { font-weight: 600; font-size: 0.92rem; }
+        input, select, textarea, button { padding: 0.7rem 0.85rem; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 1rem; font-family: inherit; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79,70,229,0.18); }
+        button { background: var(--brand); color: white; border: none; cursor: pointer; font-weight: 600; transition: background 0.15s; }
+        button:hover { background: var(--brand-dark); }
         .auth-box { max-width: 500px; margin: 5rem auto; }
-        .nav-right { display: flex; align-items: center; gap: 0.75rem; }
-        .role-badge { background: #dbeafe; color: #1d4ed8; padding: 0.35rem 0.7rem; border-radius: 999px; font-size: 0.8rem; }
-        .errorlist { color: #b91c1c; list-style: none; padding-left: 0; }
+        .errorlist { color: #b91c1c; list-style: none; padding-left: 0; margin: 0.2rem 0; font-size: 0.9rem; }
+
+        /* Tables */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        th, td { padding: 0.7rem 0.6rem; border-bottom: 1px solid var(--line); }
+        tbody tr:hover, table tr:hover td { background: #f8fafc; }
+
+        @media (max-width: 600px) {
+            nav { padding: 0.8rem 1rem; }
+            .card { padding: 1.25rem; }
+            .container { margin: 1rem auto; }
+        }
     </style>
 </head>
 <body>
@@ -30,6 +74,7 @@
         <div><strong>DevLog</strong></div>
         <div class="nav-right">
             {% if user.is_authenticated %}
+                <span class="user-chip"><span class="avatar">{{ user.username|first|upper }}</span>{{ user.username }}</span>
                 <span class="role-badge">{{ user.get_role_display }}</span>
                 <a href="{% url 'accounts:dashboard' %}">Dashboard</a>
                 <a href="{% url 'accounts:profile' %}">Profile</a>
