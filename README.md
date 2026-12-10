@@ -71,3 +71,29 @@ python manage.py test
 
 The tests cover valid input, invalid input (zero duration, future date, over 24 hours, duplicate names),
 login required, and blocked access to another user's records.
+
+## Deployment (Project Development 4)
+
+Deployment Link: https://devlog-archival.onrender.com
+
+The site runs on Render's free plan, so it sleeps when unused. The first load can take about a minute.
+
+### Test accounts
+
+| Role | Username | Password |
+|------|----------|----------|
+| Admin | adminshun | Kiwi7Orbit2026 |
+| Member | test2 | Mango2026Test |
+
+### Deployment steps followed
+
+1. Created a `deploy/production-settings` branch and installed `gunicorn` and `whitenoise`.
+2. Updated `settings.py` for production: `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS` and `CSRF_TRUSTED_ORIGINS` from environment variables, the WhiteNoise middleware, `STATIC_ROOT` and HTTPS cookie settings.
+3. Updated `requirements.txt` and merged the branch into `develop`, then `develop` into `main`.
+4. Created a Render web service from the GitHub repository (branch `main`, free plan, Python 3.12.10).
+5. Build command: `pip install -r requirements.txt && python manage.py collectstatic --noinput && python manage.py migrate`
+6. Start command: `gunicorn devlog_archival.wsgi:application`
+7. Added the environment variables on Render: `PYTHON_VERSION`, `DEBUG=False`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` and `DATABASE_URL` (Supabase PostgreSQL).
+8. Verified registration, login, both dashboards, the core feature and the custom 404 page on the live site.
+
+The Final SRS/SDD is in `docs/DevLog-Archival-ShaunEthan-G6-SRS.docx`.
